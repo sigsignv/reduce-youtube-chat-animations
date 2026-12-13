@@ -17,7 +17,7 @@
     "zip:firefox": "wxt zip -b firefox"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.10",
+    "@biomejs/biome": "2.6.10",
     "@wxt-dev/auto-icons": "^1.1.2",
     "typescript": "^7.0.2",
     "vite": "^8.2.2",
