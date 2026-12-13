@@ -1,20 +1,20 @@
 {
-  "private": true,
   "name": "youtube-live-chat-lightweight-ticker",
-  "description": "Reduces CPU usage by throttling YouTube Live's chat ticker",
   "version": "0.1.0",
-  "author": "Sigsign <sig@signote.cc>",
+  "private": true,
+  "description": "Reduces CPU usage by throttling YouTube Live's chat ticker",
   "license": "Apache-2.0",
+  "author": "Sigsign <sig@signote.cc>",
   "type": "module",
   "scripts": {
-    "dev": "wxt",
-    "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
     "build:firefox": "wxt build -b firefox",
-    "zip": "wxt zip",
-    "zip:firefox": "wxt zip -b firefox",
     "compile": "tsc --noEmit",
-    "postinstall": "wxt prepare"
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "postinstall": "wxt prepare",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.10",
