@@ -17,7 +17,17 @@
 	// Configure tool-specific properties.
 	"customizations": {
 		"vscode": {
-			"extensions": ["EditorConfig.EditorConfig", "biomejs.biome"]
+			"extensions": ["EditorConfig.EditorConfig", "biomejs.biome"],
+			"settings": {
+				"[typescript]": {
+					"editor.formatOnSave": true,
+					"editor.defaultFormatter": "biomejs.biome"
+				},
+				"editor.codeActionsOnSave": {
+					"source.fixAll.biome": "explicit",
+					"source.organizeImports.biome": "explicit"
+				}
+			}
 		}
 	}
 
