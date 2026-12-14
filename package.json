@@ -1,8 +1,8 @@
 {
-  "name": "youtube-live-chat-lightweight-ticker",
+  "name": "reduce-youtube-chat-animations",
   "version": "0.1.0",
   "private": true,
-  "description": "Reduces CPU usage by throttling YouTube Live's chat ticker",
+  "description": "Reduces CPU usage by limiting animations in YouTube live chat",
   "license": "Apache-2.0",
   "author": "Sigsign <sig@signote.cc>",
   "type": "module",

@@ -1,4 +1,6 @@
-# YouTube Live Chat Lightweight Ticker
+# Reduce YouTube Chat Animations
+
+Reduces CPU usage by limiting animations in YouTube live chat.
 
 ## Overview
 
