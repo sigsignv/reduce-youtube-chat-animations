@@ -3,7 +3,7 @@ import { defineConfig, type UserManifest } from "wxt";
 export default defineConfig({
   manifest: ({ browser }) => {
     const baseManifest = {
-      name: "YouTube Live Chat Lightweight Ticker",
+      name: "Reduce YouTube Chat Animations",
       web_accessible_resources: [
         {
           resources: ["injected.js"],
@@ -14,7 +14,7 @@ export default defineConfig({
     const firefoxManifest: UserManifest = {
       browser_specific_settings: {
         gecko: {
-          id: "lightweight-ticker@signote.cc",
+          id: "reduce-chat-animations@signote.cc",
           data_collection_permissions: {
             required: ["none"],
           },
