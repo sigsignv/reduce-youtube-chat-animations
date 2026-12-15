@@ -1,5 +1,5 @@
 import { defineContentScript } from "#imports";
-import { throttleTicker } from "~/utils/throttleTicker";
+import { throttleTicker } from "./throttleTicker";
 
 export default defineContentScript({
   matches: [
