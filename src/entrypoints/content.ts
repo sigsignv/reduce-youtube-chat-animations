@@ -1,4 +1,5 @@
-import { defineContentScript, injectScript } from "#imports";
+import { defineContentScript } from "#imports";
+import { throttleTicker } from "~/utils/throttleTicker";
 
 export default defineContentScript({
   matches: [
@@ -7,8 +8,9 @@ export default defineContentScript({
   ],
   runAt: "document_start",
   allFrames: true,
+  world: "MAIN",
 
   main() {
-    injectScript("/injected.js");
+    throttleTicker();
   },
 });
