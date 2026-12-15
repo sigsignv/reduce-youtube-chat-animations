@@ -1,5 +1,3 @@
-import { defineUnlistedScript } from "#imports";
-
 type TickerTask = TickerQueuedTask | TickerScheduledTask;
 
 type TickerQueuedTask = {
@@ -12,7 +10,7 @@ type TickerScheduledTask = {
   id: number;
 };
 
-export default defineUnlistedScript(() => {
+export function throttleTicker() {
   const { requestAnimationFrame, cancelAnimationFrame } = window;
 
   const generatePseudoKey = () => {
@@ -91,4 +89,4 @@ export default defineUnlistedScript(() => {
       },
     });
   });
-});
+}

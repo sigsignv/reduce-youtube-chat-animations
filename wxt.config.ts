@@ -4,12 +4,6 @@ export default defineConfig({
   manifest: ({ browser }) => {
     const baseManifest = {
       name: "Reduce YouTube Chat Animations",
-      web_accessible_resources: [
-        {
-          resources: ["injected.js"],
-          matches: ["https://www.youtube.com/*"],
-        },
-      ],
     };
     const firefoxManifest: UserManifest = {
       browser_specific_settings: {
