@@ -16,15 +16,11 @@ type YtConfigStore = {
 
 type YtFlagMap = Record<string, unknown>;
 
-const flags: YtFlagMap = {
-  live_chat_disable_chat_feed_animation: true,
-};
-
 function getFlagMap(): YtFlagMap | null {
   return (window.yt?.config_ ?? window.ytcfg?.data_)?.EXPERIMENT_FLAGS ?? null;
 }
 
-function overrideFlags(map: YtFlagMap) {
+function overrideFlags(map: YtFlagMap, flags: YtFlagMap) {
   for (const [key, value] of Object.entries(flags)) {
     if (map[key] !== value) {
       Reflect.set(map, key, value);
@@ -78,6 +74,12 @@ function interceptConfig(setup: (config: YtConfig) => void) {
 
 export function disableChatFeedAnimation() {
   interceptConfig((config) => {
-    interceptFlags(config, overrideFlags);
+    interceptFlags(config, (map) => {
+      const flags: YtFlagMap = {
+        live_chat_disable_chat_feed_animation: true,
+      };
+
+      overrideFlags(map, flags);
+    });
   });
 }
