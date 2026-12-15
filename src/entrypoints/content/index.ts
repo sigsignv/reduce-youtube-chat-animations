@@ -1,4 +1,5 @@
 import { defineContentScript } from "#imports";
+import { disableChatFeedAnimation } from "./disableChatFeedAnimation";
 import { throttleTicker } from "./throttleTicker";
 
 export default defineContentScript({
@@ -11,6 +12,7 @@ export default defineContentScript({
   world: "MAIN",
 
   main() {
+    disableChatFeedAnimation();
     throttleTicker();
   },
 });

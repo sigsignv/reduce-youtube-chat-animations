@@ -4,11 +4,11 @@ Reduces CPU usage by limiting animations in YouTube live chat.
 
 ## Overview
 
-A browser extension that reduces CPU usage by throttling YouTube Live's chat ticker.
+This extension limits some animations in YouTube live chat and chat replay.
 
-YouTube attempts to refresh the ticker as frequently as possible (often at 60 FPS); this extension limits updates to every 2 seconds.
-
-Only the ticker's refreshes are affected; other page rendering and animations remain unchanged.
+- It limits ticker updates to once every 2 seconds.
+  By default, YouTube refreshes the ticker as frequently as possible (often at 60 FPS).
+- It disables smooth scrolling when new messages arrive.
 
 ## Author
 
