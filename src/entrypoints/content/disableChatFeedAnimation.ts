@@ -35,6 +35,11 @@ function interceptFlags(config: YtConfig, setup: (map: YtFlagMap) => void) {
     return;
   }
 
+  if (typeof config.set !== "function") {
+    console.error("Cannot intercept flags: ytcfg.set is not a function.");
+    return;
+  }
+
   const proxy = new Proxy(config.set, {
     apply(target, thisArg, args) {
       const result = Reflect.apply(target, thisArg, args);
