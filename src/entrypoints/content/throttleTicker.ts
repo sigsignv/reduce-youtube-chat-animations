@@ -10,7 +10,7 @@ export function throttleTicker() {
     return id;
   };
 
-  window.addEventListener("load", () => {
+  const enableThrottling = () => {
     const tickerCallbacks = new WeakSet();
 
     Function.prototype.bind = new Proxy(Function.prototype.bind, {
@@ -80,5 +80,7 @@ export function throttleTicker() {
         }
       },
     });
-  });
+  };
+
+  window.addEventListener("load", enableThrottling, { once: true });
 }
