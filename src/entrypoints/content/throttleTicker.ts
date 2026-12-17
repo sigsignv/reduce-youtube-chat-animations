@@ -65,12 +65,13 @@ export function throttleTicker() {
     window.cancelAnimationFrame = new Proxy(window.cancelAnimationFrame, {
       apply: (target, thisArg, args) => {
         Reflect.apply(target, thisArg, args);
-
         const key = args[0];
+
         const id = tickerTasks.get(key);
         if (typeof id === "number") {
           cancelAnimationFrame(id);
         }
+
         tickerTasks.delete(key);
       },
     });
