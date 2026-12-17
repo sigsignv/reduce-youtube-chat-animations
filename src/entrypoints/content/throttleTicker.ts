@@ -47,13 +47,13 @@ export function throttleTicker() {
 
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
       apply: (target, thisArg, args) => {
-        const cb = args[0];
-        if (typeof cb !== "function" || !tickerCallbacks.has(cb)) {
+        const callback = args[0];
+        if (typeof callback !== "function" || !tickerCallbacks.has(callback)) {
           return Reflect.apply(target, thisArg, args);
         }
 
         const key = generatePseudoKey();
-        tickerTasks.set(key, cb);
+        tickerTasks.set(key, callback);
         if (timer === null) {
           timer = window.setTimeout(flushTickerTasks, 2_000);
         }
