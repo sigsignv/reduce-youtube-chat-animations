@@ -34,7 +34,6 @@ export function throttleTicker() {
         if (typeof cb !== "function" || !tickerUpdates.has(cb)) {
           return Reflect.apply(target, thisArg, args);
         }
-        tickerUpdates.delete(cb);
 
         const key = generatePseudoKey();
         tickerTasks.set(key, cb);
