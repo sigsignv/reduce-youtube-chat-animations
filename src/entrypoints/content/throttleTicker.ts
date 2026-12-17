@@ -11,7 +11,7 @@ export function throttleTicker() {
     Function.prototype.bind = new Proxy(Function.prototype.bind, {
       apply: (target, thisArg, args) => {
         const bound = Reflect.apply(target, thisArg, args);
-        const [self] = args;
+        const self = args[0];
 
         if (self === null || typeof self !== "object") {
           return bound;
@@ -29,10 +29,10 @@ export function throttleTicker() {
     let timer: number | null = null;
 
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
-      apply: (target, thisArg, argumentsList) => {
-        const [cb] = argumentsList;
+      apply: (target, thisArg, args) => {
+        const cb = args[0];
         if (typeof cb !== "function" || !tickerUpdates.has(cb)) {
-          return Reflect.apply(target, thisArg, argumentsList);
+          return Reflect.apply(target, thisArg, args);
         }
         tickerUpdates.delete(cb);
 
@@ -59,10 +59,10 @@ export function throttleTicker() {
     });
 
     window.cancelAnimationFrame = new Proxy(window.cancelAnimationFrame, {
-      apply: (target, thisArg, argumentsList) => {
-        Reflect.apply(target, thisArg, argumentsList);
+      apply: (target, thisArg, args) => {
+        Reflect.apply(target, thisArg, args);
 
-        const [key] = argumentsList;
+        const key = args[0];
         const id = tickerTasks.get(key);
         if (typeof id === "number") {
           cancelAnimationFrame(id);
