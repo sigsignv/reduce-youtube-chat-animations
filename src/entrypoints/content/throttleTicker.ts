@@ -1,8 +1,13 @@
 export function throttleTicker() {
   const { requestAnimationFrame, cancelAnimationFrame } = window;
 
+  const noop = () => {};
+
   const generatePseudoKey = () => {
-    return requestAnimationFrame(() => {});
+    const id = requestAnimationFrame(noop);
+    cancelAnimationFrame(id);
+
+    return id;
   };
 
   window.addEventListener("load", () => {
