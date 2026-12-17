@@ -9,11 +9,15 @@ export function throttleTicker() {
     const tickerUpdates = new WeakSet();
 
     Function.prototype.bind = new Proxy(Function.prototype.bind, {
-      apply: (target, thisArg, argumentsList) => {
-        const bound = Reflect.apply(target, thisArg, argumentsList);
+      apply: (target, thisArg, args) => {
+        const bound = Reflect.apply(target, thisArg, args);
+        const [self] = args;
 
-        const [self] = argumentsList;
-        if (self && "countdownDurationMs" in self) {
+        if (self === null || typeof self !== "object") {
+          return bound;
+        }
+
+        if ("countdownDurationMs" in self) {
           tickerUpdates.add(bound);
         }
 
