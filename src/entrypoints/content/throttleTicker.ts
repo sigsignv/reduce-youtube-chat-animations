@@ -1,73 +1,65 @@
-type TickerTask = TickerQueuedTask | TickerScheduledTask;
-
-type TickerQueuedTask = {
-  kind: "queued";
-  callback: FrameRequestCallback;
-};
-
-type TickerScheduledTask = {
-  kind: "scheduled";
-  id: number;
-};
-
 export function throttleTicker() {
   const { requestAnimationFrame, cancelAnimationFrame } = window;
 
+  const noop = () => {};
+
   const generatePseudoKey = () => {
-    return requestAnimationFrame(() => {});
+    const id = requestAnimationFrame(noop);
+    cancelAnimationFrame(id);
+
+    return id;
   };
 
-  const extractCallbacks = (tasks: Map<number, TickerTask>) => {
-    const m = new Map<number, FrameRequestCallback>();
-    for (const [key, task] of tasks) {
-      if (task.kind === "queued") {
-        m.set(key, task.callback);
-      }
-    }
-    return m;
-  };
-
-  window.addEventListener("load", () => {
-    const tickerUpdates = new WeakSet();
+  const enableThrottling = () => {
+    const tickerCallbacks = new WeakSet();
 
     Function.prototype.bind = new Proxy(Function.prototype.bind, {
-      apply: (target, thisArg, argumentsList) => {
-        const bound = Reflect.apply(target, thisArg, argumentsList);
+      apply: (target, thisArg, args) => {
+        const bound = Reflect.apply(target, thisArg, args);
+        const self = args[0];
 
-        const [self] = argumentsList;
-        if (self && "countdownDurationMs" in self) {
-          tickerUpdates.add(bound);
+        if (self === null || typeof self !== "object") {
+          return bound;
         }
+
+        try {
+          if ("countdownDurationMs" in self) {
+            tickerCallbacks.add(bound);
+          }
+        } catch {}
 
         return bound;
       },
     });
 
-    const tickerTasks = new Map<number, TickerTask>();
+    const pendingTasks = new Map<number, FrameRequestCallback>();
+    const scheduledTasks = new Map<number, number>();
     let timer: number | null = null;
 
+    const flushTickerTasks = () => {
+      timer = null;
+
+      for (const [key, task] of pendingTasks) {
+        const id = requestAnimationFrame((time) => {
+          scheduledTasks.delete(key);
+          task(time);
+        });
+        scheduledTasks.set(key, id);
+      }
+      pendingTasks.clear();
+    };
+
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
-      apply: (target, thisArg, argumentsList) => {
-        const [cb] = argumentsList;
-        if (typeof cb !== "function" || !tickerUpdates.has(cb)) {
-          return Reflect.apply(target, thisArg, argumentsList);
+      apply: (target, thisArg, args) => {
+        const callback = args[0];
+        if (typeof callback !== "function" || !tickerCallbacks.has(callback)) {
+          return Reflect.apply(target, thisArg, args);
         }
-        requestIdleCallback(() => tickerUpdates.delete(cb));
 
         const key = generatePseudoKey();
-        tickerTasks.set(key, { kind: "queued", callback: cb });
-
+        pendingTasks.set(key, callback);
         if (timer === null) {
-          timer = window.setTimeout(() => {
-            timer = null;
-            for (const [key, cb] of extractCallbacks(tickerTasks)) {
-              const id = requestAnimationFrame((time) => {
-                cb(time);
-                requestIdleCallback(() => tickerTasks.delete(key));
-              });
-              tickerTasks.set(key, { kind: "scheduled", id });
-            }
-          }, 2_000);
+          timer = window.setTimeout(flushTickerTasks, 2_000);
         }
 
         return key;
@@ -75,18 +67,20 @@ export function throttleTicker() {
     });
 
     window.cancelAnimationFrame = new Proxy(window.cancelAnimationFrame, {
-      apply: (target, thisArg, argumentsList) => {
-        Reflect.apply(target, thisArg, argumentsList);
+      apply: (target, thisArg, args) => {
+        Reflect.apply(target, thisArg, args);
+        const key = args[0];
 
-        const [key] = argumentsList;
-        if (tickerTasks.has(key)) {
-          const task = tickerTasks.get(key);
-          if (task && task.kind === "scheduled") {
-            cancelAnimationFrame(task.id);
-          }
-          tickerTasks.delete(key);
+        const id = scheduledTasks.get(key);
+        if (typeof id === "number") {
+          cancelAnimationFrame(id);
+          scheduledTasks.delete(key);
+        } else {
+          pendingTasks.delete(key);
         }
       },
     });
-  });
+  };
+
+  window.addEventListener("load", enableThrottling, { once: true });
 }
