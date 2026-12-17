@@ -6,7 +6,7 @@ export function throttleTicker() {
   };
 
   window.addEventListener("load", () => {
-    const tickerUpdates = new WeakSet();
+    const tickerCallbacks = new WeakSet();
 
     Function.prototype.bind = new Proxy(Function.prototype.bind, {
       apply: (target, thisArg, args) => {
@@ -19,7 +19,7 @@ export function throttleTicker() {
 
         try {
           if ("countdownDurationMs" in self) {
-            tickerUpdates.add(bound);
+            tickerCallbacks.add(bound);
           }
         } catch {}
 
@@ -48,7 +48,7 @@ export function throttleTicker() {
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
       apply: (target, thisArg, args) => {
         const cb = args[0];
-        if (typeof cb !== "function" || !tickerUpdates.has(cb)) {
+        if (typeof cb !== "function" || !tickerCallbacks.has(cb)) {
           return Reflect.apply(target, thisArg, args);
         }
 
