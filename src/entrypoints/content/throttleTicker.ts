@@ -32,22 +32,21 @@ export function throttleTicker() {
       },
     });
 
-    const tickerTasks = new Map<number, FrameRequestCallback | number>();
+    const pendingTasks = new Map<number, FrameRequestCallback>();
+    const scheduledTasks = new Map<number, number>();
     let timer: number | null = null;
 
     const flushTickerTasks = () => {
       timer = null;
 
-      for (const [key, task] of tickerTasks) {
-        if (typeof task !== "function") {
-          continue;
-        }
+      for (const [key, task] of pendingTasks) {
         const id = requestAnimationFrame((time) => {
-          tickerTasks.delete(key);
+          scheduledTasks.delete(key);
           task(time);
         });
-        tickerTasks.set(key, id);
+        scheduledTasks.set(key, id);
       }
+      pendingTasks.clear();
     };
 
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
@@ -58,7 +57,7 @@ export function throttleTicker() {
         }
 
         const key = generatePseudoKey();
-        tickerTasks.set(key, callback);
+        pendingTasks.set(key, callback);
         if (timer === null) {
           timer = window.setTimeout(flushTickerTasks, 2_000);
         }
@@ -72,12 +71,13 @@ export function throttleTicker() {
         Reflect.apply(target, thisArg, args);
         const key = args[0];
 
-        const id = tickerTasks.get(key);
+        const id = scheduledTasks.get(key);
         if (typeof id === "number") {
           cancelAnimationFrame(id);
+          scheduledTasks.delete(key);
+        } else {
+          pendingTasks.delete(key);
         }
-
-        tickerTasks.delete(key);
       },
     });
   });
