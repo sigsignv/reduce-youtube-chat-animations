@@ -30,6 +30,21 @@ export function throttleTicker() {
     const tickerTasks = new Map<number, FrameRequestCallback | number>();
     let timer: number | null = null;
 
+    const flushTickerTasks = () => {
+      timer = null;
+
+      for (const [key, task] of tickerTasks) {
+        if (typeof task !== "function") {
+          continue;
+        }
+        const id = requestAnimationFrame((time) => {
+          tickerTasks.delete(key);
+          task(time);
+        });
+        tickerTasks.set(key, id);
+      }
+    };
+
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
       apply: (target, thisArg, args) => {
         const cb = args[0];
@@ -39,20 +54,8 @@ export function throttleTicker() {
 
         const key = generatePseudoKey();
         tickerTasks.set(key, cb);
-
         if (timer === null) {
-          timer = window.setTimeout(() => {
-            timer = null;
-            for (const [key, task] of tickerTasks) {
-              if (typeof task !== "function") continue;
-
-              const id = requestAnimationFrame((time) => {
-                tickerTasks.delete(key);
-                task(time);
-              });
-              tickerTasks.set(key, id);
-            }
-          }, 2_000);
+          timer = window.setTimeout(flushTickerTasks, 2_000);
         }
 
         return key;
