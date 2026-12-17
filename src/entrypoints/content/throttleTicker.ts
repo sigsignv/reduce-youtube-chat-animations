@@ -17,9 +17,11 @@ export function throttleTicker() {
           return bound;
         }
 
-        if ("countdownDurationMs" in self) {
-          tickerUpdates.add(bound);
-        }
+        try {
+          if ("countdownDurationMs" in self) {
+            tickerUpdates.add(bound);
+          }
+        } catch {}
 
         return bound;
       },
