@@ -1,30 +1,8 @@
-type TickerTask = TickerQueuedTask | TickerScheduledTask;
-
-type TickerQueuedTask = {
-  kind: "queued";
-  callback: FrameRequestCallback;
-};
-
-type TickerScheduledTask = {
-  kind: "scheduled";
-  id: number;
-};
-
 export function throttleTicker() {
   const { requestAnimationFrame, cancelAnimationFrame } = window;
 
   const generatePseudoKey = () => {
     return requestAnimationFrame(() => {});
-  };
-
-  const extractCallbacks = (tasks: Map<number, TickerTask>) => {
-    const m = new Map<number, FrameRequestCallback>();
-    for (const [key, task] of tasks) {
-      if (task.kind === "queued") {
-        m.set(key, task.callback);
-      }
-    }
-    return m;
   };
 
   window.addEventListener("load", () => {
@@ -43,7 +21,7 @@ export function throttleTicker() {
       },
     });
 
-    const tickerTasks = new Map<number, TickerTask>();
+    const tickerTasks = new Map<number, FrameRequestCallback | number>();
     let timer: number | null = null;
 
     window.requestAnimationFrame = new Proxy(window.requestAnimationFrame, {
@@ -55,17 +33,19 @@ export function throttleTicker() {
         tickerUpdates.delete(cb);
 
         const key = generatePseudoKey();
-        tickerTasks.set(key, { kind: "queued", callback: cb });
+        tickerTasks.set(key, cb);
 
         if (timer === null) {
           timer = window.setTimeout(() => {
             timer = null;
-            for (const [key, cb] of extractCallbacks(tickerTasks)) {
+            for (const [key, task] of tickerTasks) {
+              if (typeof task !== "function") continue;
+
               const id = requestAnimationFrame((time) => {
                 tickerTasks.delete(key);
-                cb(time);
+                task(time);
               });
-              tickerTasks.set(key, { kind: "scheduled", id });
+              tickerTasks.set(key, id);
             }
           }, 2_000);
         }
@@ -79,13 +59,11 @@ export function throttleTicker() {
         Reflect.apply(target, thisArg, argumentsList);
 
         const [key] = argumentsList;
-        if (tickerTasks.has(key)) {
-          const task = tickerTasks.get(key);
-          if (task && task.kind === "scheduled") {
-            cancelAnimationFrame(task.id);
-          }
-          tickerTasks.delete(key);
+        const id = tickerTasks.get(key);
+        if (typeof id === "number") {
+          cancelAnimationFrame(id);
         }
+        tickerTasks.delete(key);
       },
     });
   });
