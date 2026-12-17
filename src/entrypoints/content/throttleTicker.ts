@@ -52,7 +52,7 @@ export function throttleTicker() {
         if (typeof cb !== "function" || !tickerUpdates.has(cb)) {
           return Reflect.apply(target, thisArg, argumentsList);
         }
-        requestIdleCallback(() => tickerUpdates.delete(cb));
+        tickerUpdates.delete(cb);
 
         const key = generatePseudoKey();
         tickerTasks.set(key, { kind: "queued", callback: cb });
@@ -62,8 +62,8 @@ export function throttleTicker() {
             timer = null;
             for (const [key, cb] of extractCallbacks(tickerTasks)) {
               const id = requestAnimationFrame((time) => {
+                tickerTasks.delete(key);
                 cb(time);
-                requestIdleCallback(() => tickerTasks.delete(key));
               });
               tickerTasks.set(key, { kind: "scheduled", id });
             }
